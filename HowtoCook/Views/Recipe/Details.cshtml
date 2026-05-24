@@ -1,6 +1,7 @@
 @model HowtoCook.Models.Recipe
 @{
     ViewData["Title"] = Model.Title;
+    var canManage = User.IsInRole(AppRoles.Admin);
 }
 
 <section class="recipe-page">
@@ -71,17 +72,23 @@
                     <span>Manage</span>
                 </div>
                 <div class="recipe-detail-actions">
-                    <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Edit" asp-route-id="@Model.Id">修改菜谱</a>
+                    @if (canManage)
+                    {
+                        <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Edit" asp-route-id="@Model.Id">修改菜谱</a>
+                    }
                     <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">返回列表</a>
-                    <form asp-controller="Recipe"
-                          asp-action="Delete"
-                          asp-route-id="@Model.Id"
-                          method="post"
-                          class="recipe-detail-delete-form"
-                          onsubmit="return confirm('确定删除这道菜谱吗？');">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn recipe-danger-button">删除这道菜</button>
-                    </form>
+                    @if (canManage)
+                    {
+                        <form asp-controller="Recipe"
+                              asp-action="Delete"
+                              asp-route-id="@Model.Id"
+                              method="post"
+                              class="recipe-detail-delete-form"
+                              onsubmit="return confirm('确定删除这道菜谱吗？');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn recipe-danger-button">删除这道菜</button>
+                        </form>
+                    }
                 </div>
             </div>
         </aside>

@@ -6,4 +6,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="artifacts\**\*.cs" />
+    <Compile Remove="artifacts_build\**\*.cs" />
+    <Content Remove="artifacts\**" />
+    <Content Remove="artifacts_build\**" />
+    <None Remove="artifacts\**" />
+    <None Remove="artifacts_build\**" />
+  </ItemGroup>
+
 </Project>

@@ -10,6 +10,8 @@ namespace HowtoCook.Models
 
         public string AvatarUrl { get; set; } = "/images/default-avatar.svg";
 
+        public string Role { get; set; } = AppRoles.Admin;
+
         public UserProfile Clone()
         {
             return new UserProfile
@@ -17,7 +19,8 @@ namespace HowtoCook.Models
                 UserName = UserName,
                 DisplayName = DisplayName,
                 Password = Password,
-                AvatarUrl = AvatarUrl
+                AvatarUrl = AvatarUrl,
+                Role = Role
             };
         }
     }

@@ -1,12 +1,18 @@
 using HowtoCook.Models;
+using HowtoCook.Security;
 using HowtoCook.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HowtoCook.Controllers
 {
+    [Authorize]
     public class DashboardController : Controller
     {
         private static readonly string[] AllowedAvatarExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+
         private readonly IUserProfileStore _userProfileStore;
         private readonly IRecipeStore _recipeStore;
         private readonly IWebHostEnvironment _environment;
@@ -24,15 +30,22 @@ namespace HowtoCook.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            var profile = _userProfileStore.GetProfile();
+            var profile = GetCurrentProfile();
+            if (profile is null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var recipes = _recipeStore.GetAll();
             var model = new DashboardViewModel
             {
                 UserName = profile.UserName,
                 DisplayName = profile.DisplayName,
                 AvatarUrl = profile.AvatarUrl,
-                RecipeCount = _recipeStore.GetAll().Count,
+                RecipeCount = recipes.Count,
                 FavoriteCount = 42,
-                WeeklyPlanCount = 6
+                WeeklyPlanCount = 6,
+                MenuItems = recipes.ToList()
             };
 
             return View(model);
@@ -41,19 +54,35 @@ namespace HowtoCook.Controllers
         [HttpGet]
         public IActionResult Profile()
         {
-            return View(BuildProfileViewModel());
+            var profile = GetCurrentProfile();
+            if (profile is null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            return View(new ProfileViewModel
+            {
+                UserName = profile.UserName,
+                DisplayName = profile.DisplayName,
+                AvatarUrl = profile.AvatarUrl
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Profile(ProfileViewModel model)
         {
-            var profile = _userProfileStore.GetProfile();
+            var profile = GetCurrentProfile();
+            if (profile is null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             model.UserName = profile.UserName;
             model.AvatarUrl = profile.AvatarUrl;
 
             if (!string.IsNullOrWhiteSpace(model.NewPassword) &&
-                !_userProfileStore.VerifyPassword(model.CurrentPassword))
+                !_userProfileStore.VerifyPassword(profile.UserName, model.CurrentPassword))
             {
                 ModelState.AddModelError(nameof(ProfileViewModel.CurrentPassword), "当前密码不正确");
             }
@@ -79,23 +108,31 @@ namespace HowtoCook.Controllers
 
             var avatarUrl = await SaveAvatarAsync(model.AvatarFile, profile.AvatarUrl);
             _userProfileStore.UpdateProfile(
-                model.DisplayName,
+                profile.UserName,
+                model.DisplayName.Trim(),
                 string.IsNullOrWhiteSpace(model.NewPassword) ? null : model.NewPassword,
                 avatarUrl);
+
+            var updatedProfile = _userProfileStore.GetProfile(profile.UserName);
+            if (updatedProfile is not null)
+            {
+                var authResult = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                await HttpContext.SignInAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme,
+                    AuthPrincipalFactory.Create(updatedProfile),
+                    authResult.Properties);
+            }
 
             TempData["ProfileMessage"] = "个人资料已更新。";
             return RedirectToAction(nameof(Profile));
         }
 
-        private ProfileViewModel BuildProfileViewModel()
+        private UserProfile? GetCurrentProfile()
         {
-            var profile = _userProfileStore.GetProfile();
-            return new ProfileViewModel
-            {
-                UserName = profile.UserName,
-                DisplayName = profile.DisplayName,
-                AvatarUrl = profile.AvatarUrl
-            };
+            var userName = User.Identity?.Name;
+            return string.IsNullOrWhiteSpace(userName)
+                ? null
+                : _userProfileStore.GetProfile(userName);
         }
 
         private async Task<string?> SaveAvatarAsync(IFormFile? avatarFile, string currentAvatarUrl)

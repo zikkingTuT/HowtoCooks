@@ -3,6 +3,7 @@
     ViewData["Title"] = $"订单 #{Model.Id}";
     var statusOption = OrderStatusMetadata.Get(Model.Status);
     var statusOptions = OrderStatusMetadata.GetAll();
+    var canManage = User.IsInRole(AppRoles.Admin);
 }
 
 <section class="order-page">
@@ -47,29 +48,32 @@
         </div>
 
         <aside class="order-detail-side">
-            <div class="order-detail-card">
-                <div class="recipe-section-head">
-                    <h2>订单状态</h2>
-                    <span>Status</span>
+            @if (canManage)
+            {
+                <div class="order-detail-card">
+                    <div class="recipe-section-head">
+                        <h2>订单状态</h2>
+                        <span>Status</span>
+                    </div>
+                    <div class="order-status-actions">
+                        @foreach (var option in statusOptions)
+                        {
+                            <form asp-controller="Order"
+                                  asp-action="UpdateStatus"
+                                  asp-route-id="@Model.Id"
+                                  asp-route-status="@option.Value"
+                                  method="post"
+                                  class="order-status-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="order-status-toggle @(Model.Status == option.Value ? "order-status-toggle-active" : "")">
+                                    @option.Label
+                                </button>
+                            </form>
+                        }
+                    </div>
                 </div>
-                <div class="order-status-actions">
-                    @foreach (var option in statusOptions)
-                    {
-                        <form asp-controller="Order"
-                              asp-action="UpdateStatus"
-                              asp-route-id="@Model.Id"
-                              asp-route-status="@option.Value"
-                              method="post"
-                              class="order-status-form">
-                            @Html.AntiForgeryToken()
-                            <button type="submit"
-                                    class="order-status-toggle @(Model.Status == option.Value ? "order-status-toggle-active" : "")">
-                                @option.Label
-                            </button>
-                        </form>
-                    }
-                </div>
-            </div>
+            }
 
             <div class="order-detail-card">
                 <div class="recipe-section-head">

@@ -5,52 +5,76 @@ namespace HowtoCook.Services
     public class UserProfileStore : IUserProfileStore
     {
         private readonly object _syncRoot = new();
-        private readonly UserProfile _profile = new();
+        private readonly Dictionary<string, UserProfile> _profiles = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["chef_lin"] = new UserProfile
+            {
+                UserName = "chef_lin",
+                DisplayName = "料理练习生",
+                Password = "123456",
+                AvatarUrl = "/images/default-avatar.svg",
+                Role = AppRoles.Admin
+            },
+            ["guest_user"] = new UserProfile
+            {
+                UserName = "guest_user",
+                DisplayName = "点餐用户",
+                Password = "123456",
+                AvatarUrl = "/images/default-avatar.svg",
+                Role = AppRoles.User
+            }
+        };
 
-        public UserProfile GetProfile()
+        public UserProfile? GetProfile(string userName)
         {
             lock (_syncRoot)
             {
-                return _profile.Clone();
+                return _profiles.TryGetValue(userName, out var profile)
+                    ? profile.Clone()
+                    : null;
             }
         }
 
-        public void SignIn(string userName)
+        public UserProfile? SignIn(string userName, string password)
         {
             lock (_syncRoot)
             {
-                var oldUserName = _profile.UserName;
-                _profile.UserName = userName;
-
-                if (string.IsNullOrWhiteSpace(_profile.DisplayName) || _profile.DisplayName == oldUserName)
+                if (!_profiles.TryGetValue(userName, out var profile) || profile.Password != password)
                 {
-                    _profile.DisplayName = userName;
+                    return null;
                 }
+
+                return profile.Clone();
             }
         }
 
-        public bool VerifyPassword(string password)
+        public bool VerifyPassword(string userName, string password)
         {
             lock (_syncRoot)
             {
-                return _profile.Password == password;
+                return _profiles.TryGetValue(userName, out var profile) && profile.Password == password;
             }
         }
 
-        public void UpdateProfile(string displayName, string? newPassword, string? avatarUrl)
+        public void UpdateProfile(string userName, string displayName, string? newPassword, string? avatarUrl)
         {
             lock (_syncRoot)
             {
-                _profile.DisplayName = displayName;
+                if (!_profiles.TryGetValue(userName, out var profile))
+                {
+                    return;
+                }
+
+                profile.DisplayName = displayName;
 
                 if (!string.IsNullOrWhiteSpace(newPassword))
                 {
-                    _profile.Password = newPassword;
+                    profile.Password = newPassword;
                 }
 
                 if (!string.IsNullOrWhiteSpace(avatarUrl))
                 {
-                    _profile.AvatarUrl = avatarUrl;
+                    profile.AvatarUrl = avatarUrl;
                 }
             }
         }

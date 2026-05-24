@@ -14,9 +14,9 @@
     <div class="order-hero">
         <div class="order-hero-copy">
             <span class="dashboard-kicker">Ordering</span>
-            <h1>直接点现有餐品，把今天想吃的先下单。</h1>
+            <h1>直接从当前菜单里选择餐品，快速生成订单。</h1>
             <p>
-                菜单来自你当前已经整理好的菜谱。选择数量后提交，就会生成一张新的订单记录。
+                所有登录用户都可以点餐。管理员额外拥有订单状态修改权限。
             </p>
         </div>
         <div class="order-hero-actions">
@@ -34,13 +34,13 @@
 
                 <div class="order-form-grid">
                     <div class="recipe-field">
-                        <label asp-for="CustomerName" class="form-label"></label>
+                        <label asp-for="CustomerName" class="form-label">点餐人</label>
                         <input asp-for="CustomerName" class="form-control profile-input" placeholder="例如：2 号桌 / 小林" />
                         <span asp-validation-for="CustomerName" class="text-danger small"></span>
                     </div>
 
                     <div class="recipe-field">
-                        <label asp-for="TableLabel" class="form-label"></label>
+                        <label asp-for="TableLabel" class="form-label">桌号 / 备注</label>
                         <input asp-for="TableLabel" class="form-control profile-input" placeholder="例如：靠窗 3 号桌 / 打包带走" />
                         <span asp-validation-for="TableLabel" class="text-danger small"></span>
                     </div>
@@ -133,9 +133,7 @@
                             <a class="order-recent-card" asp-controller="Order" asp-action="Details" asp-route-id="@order.Id">
                                 <div class="order-recent-top">
                                     <strong>订单 #@order.Id</strong>
-                                    <span class="order-status-badge @recentStatus.BadgeClass">
-                                        @recentStatus.Label
-                                    </span>
+                                    <span class="order-status-badge @recentStatus.BadgeClass">@recentStatus.Label</span>
                                 </div>
                                 <span>@order.CustomerName</span>
                                 <span>@order.TableLabel</span>
@@ -225,6 +223,7 @@
                 input.value = '0';
                 updateCart();
             });
+
             updateCart();
         })();
     </script>

@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "无权限访问";
+}
+
+<section class="profile-page">
+    <div class="profile-form-card">
+        <span class="dashboard-kicker">Access Denied</span>
+        <h1>你当前没有这个操作权限</h1>
+        <p class="profile-note">如果你需要新增、编辑、删除菜谱，或修改订单状态，请使用管理员账号登录。</p>
+        <div class="profile-actions">
+            <a class="btn dashboard-primary-button" asp-controller="Dashboard" asp-action="Index">返回 Dashboard</a>
+            <a class="btn dashboard-secondary-button" asp-controller="Home" asp-action="Index">返回首页</a>
+        </div>
+    </div>
+</section>

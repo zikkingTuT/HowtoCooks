@@ -15,7 +15,7 @@
         <div>
             <span class="dashboard-kicker">Profile Center</span>
             <h1>个人中心</h1>
-            <p>在这里维护你的昵称、密码和头像，让控制台资料保持最新。</p>
+            <p>在这里维护你的昵称、密码和头像，让右上角用户信息始终保持最新。</p>
         </div>
         <a class="btn dashboard-secondary-button" asp-controller="Dashboard" asp-action="Index">返回 Dashboard</a>
     </div>
@@ -27,8 +27,8 @@
             <p>@Model.UserName</p>
             <div class="profile-summary-list">
                 <span>支持 2MB 以内图片上传</span>
-                <span>密码修改需要校验当前密码</span>
-                <span>昵称修改会立即同步到 Dashboard</span>
+                <span>修改密码时需要校验当前密码</span>
+                <span>保存后右上角昵称和头像会立即更新</span>
             </div>
         </aside>
 
@@ -67,7 +67,7 @@
                     <h3>修改密码</h3>
                     <span>Password</span>
                 </div>
-                <p class="profile-note">如果暂时不改密码，可以留空下方三个字段。</p>
+                <p class="profile-note">如果暂时不改密码，可以把下面三个字段留空。</p>
 
                 <div class="profile-form-grid">
                     <div class="profile-field">

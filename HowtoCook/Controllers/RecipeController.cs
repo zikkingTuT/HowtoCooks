@@ -1,9 +1,11 @@
 using HowtoCook.Models;
 using HowtoCook.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HowtoCook.Controllers
 {
+    [Authorize]
     public class RecipeController : Controller
     {
         private readonly IRecipeStore _recipeStore;
@@ -44,6 +46,7 @@ namespace HowtoCook.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "AdminOnly")]
         public IActionResult Create()
         {
             return View(new RecipeEditViewModel());
@@ -51,6 +54,7 @@ namespace HowtoCook.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = "AdminOnly")]
         public IActionResult Create(RecipeEditViewModel model)
         {
             ValidateRecipeModel(model);
@@ -68,6 +72,7 @@ namespace HowtoCook.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "AdminOnly")]
         public IActionResult Edit(int id)
         {
             var recipe = _recipeStore.GetById(id);
@@ -81,6 +86,7 @@ namespace HowtoCook.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = "AdminOnly")]
         public IActionResult Edit(int id, RecipeEditViewModel model)
         {
             if (id != model.Id)
@@ -107,6 +113,7 @@ namespace HowtoCook.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = "AdminOnly")]
         public IActionResult Delete(int id)
         {
             var recipe = _recipeStore.GetById(id);

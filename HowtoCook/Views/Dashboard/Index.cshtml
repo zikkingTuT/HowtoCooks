@@ -1,6 +1,7 @@
 @model HowtoCook.Models.DashboardViewModel
 @{
     ViewData["Title"] = "Dashboard";
+    var canManageRecipes = User.IsInRole(AppRoles.Admin);
 }
 
 <section class="dashboard-page">
@@ -14,14 +15,14 @@
     <div class="dashboard-hero">
         <div class="dashboard-intro">
             <span class="dashboard-kicker">Dashboard</span>
-            <h1>@Model.DisplayName，今天想做点什么？</h1>
+            <h1>@Model.DisplayName，今天想吃点什么？</h1>
             <p>
-                这里是 HowtoCook 的主控制台。你可以从这里继续管理菜谱、查看收藏，
-                或进入个人中心更新昵称、密码和头像。
+                这里是 HowtoCook 的控制台首页。进入页面后就能直接看到当前菜单，
+                你也可以继续浏览菜谱、进入点餐模块，或者去个人中心更新资料。
             </p>
             <div class="dashboard-actions">
-                <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Index">查看菜谱页</a>
-                <a class="btn dashboard-secondary-button" asp-controller="Order" asp-action="Index">进入点餐模块</a>
+                <a class="btn dashboard-primary-button" asp-controller="Order" asp-action="Index">进入点餐模块</a>
+                <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">查看菜谱页</a>
                 <a class="btn dashboard-secondary-button" asp-controller="Dashboard" asp-action="Profile">进入个人中心</a>
                 <a class="btn dashboard-secondary-button" asp-controller="Home" asp-action="Index">返回首页</a>
             </div>
@@ -41,19 +42,53 @@
         <article class="dashboard-stat-card">
             <span>我的菜谱</span>
             <strong>@Model.RecipeCount</strong>
-            <p>已经沉淀下来的常用菜单与灵感记录。</p>
+            <p>已经整理好的常用菜单和做饭灵感都会沉淀在这里。</p>
         </article>
         <article class="dashboard-stat-card">
             <span>收藏夹</span>
             <strong>@Model.FavoriteCount</strong>
-            <p>平时想复刻的做法、食材组合与参考笔记。</p>
+            <p>平时想复刻的做法、食材搭配和参考记录。</p>
         </article>
         <article class="dashboard-stat-card">
             <span>本周计划</span>
             <strong>@Model.WeeklyPlanCount</strong>
-            <p>提前安排本周餐单，做饭时不再临时纠结。</p>
+            <p>提前安排本周菜单，做饭时会更从容一些。</p>
         </article>
     </div>
+
+    <article class="dashboard-panel">
+        <div class="dashboard-panel-head">
+            <h3>今日菜单</h3>
+            <span>Menu Preview</span>
+        </div>
+
+        @if (Model.MenuItems.Count == 0)
+        {
+            <p>还没有可展示的菜单，先去添加菜谱吧。</p>
+        }
+        else
+        {
+            <div class="order-menu-grid">
+                @foreach (var item in Model.MenuItems)
+                {
+                    <article class="order-menu-card">
+                        <div class="order-menu-banner @item.AccentClass">
+                            <span class="recipe-badge">@item.Title</span>
+                            <strong>¥@item.Price.ToString("0.##")</strong>
+                        </div>
+
+                        <div class="order-menu-body">
+                            <p>@item.Description</p>
+                            <div class="order-menu-meta">
+                                <span>@item.TimeText</span>
+                                <span>@item.ServingText</span>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </article>
 
     <div class="dashboard-grid">
         <article class="dashboard-panel">
@@ -68,16 +103,19 @@
                 </a>
                 <a class="dashboard-shortcut" asp-controller="Recipe" asp-action="Index">
                     <strong>浏览菜谱卡片</strong>
-                    <span>以块状卡片查看当前整理好的菜谱内容</span>
+                    <span>快速查看当前已经整理好的菜谱内容</span>
                 </a>
                 <a class="dashboard-shortcut" asp-controller="Order" asp-action="Index">
-                    <strong>点现有餐品</strong>
-                    <span>从当前菜谱直接选择数量，生成新的订单记录</span>
+                    <strong>开始点餐</strong>
+                    <span>选择菜单数量并生成新的订单记录</span>
                 </a>
-                <a class="dashboard-shortcut dashboard-shortcut-muted" asp-controller="Recipe" asp-action="Create">
-                    <strong>添加新菜谱</strong>
-                    <span>直接录入新菜名、食材和步骤，快速扩充菜谱库</span>
-                </a>
+                @if (canManageRecipes)
+                {
+                    <a class="dashboard-shortcut dashboard-shortcut-muted" asp-controller="Recipe" asp-action="Create">
+                        <strong>添加新菜谱</strong>
+                        <span>录入菜名、食材和步骤，继续扩充菜单库</span>
+                    </a>
+                }
             </div>
         </article>
 
@@ -87,9 +125,9 @@
                 <span>Overview</span>
             </div>
             <ul class="dashboard-timeline">
-                <li>整理收藏清单，挑出本周最想尝试的 3 道菜。</li>
-                <li>补充常备食材，减少临时下厨时的准备压力。</li>
-                <li>检查个人中心资料，确保昵称和头像是最新的。</li>
+                <li>先从首页菜单里确认今天想做或想点的菜。</li>
+                <li>需要补充内容时，可以直接进入菜谱页继续整理。</li>
+                <li>资料有变化时，去个人中心更新昵称、密码或头像。</li>
             </ul>
         </article>
     </div>

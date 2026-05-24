@@ -4,12 +4,12 @@ namespace HowtoCook.Services
 {
     public interface IUserProfileStore
     {
-        UserProfile GetProfile();
+        UserProfile? GetProfile(string userName);
 
-        void SignIn(string userName);
+        UserProfile? SignIn(string userName, string password);
 
-        bool VerifyPassword(string password);
+        bool VerifyPassword(string userName, string password);
 
-        void UpdateProfile(string displayName, string? newPassword, string? avatarUrl);
+        void UpdateProfile(string userName, string displayName, string? newPassword, string? avatarUrl);
     }
 }

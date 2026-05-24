@@ -11,20 +11,19 @@
     <div class="login-grid">
         <div class="login-copy">
             <span class="login-eyebrow">HowtoCook</span>
-            <h1>登录后，继续你的料理灵感。</h1>
+            <h1>登录后，继续你的菜单与点餐管理。</h1>
             <p>
-                管理菜谱、整理食材灵感、保存你的做饭节奏。登录后会直接进入 Dashboard，
-                你也可以在个人中心里修改昵称、密码和头像。
+                现在已经接入了登录鉴权和用户权限控制。登录后右上角会显示用户名称和头像，
+                点击头像可以进入个人中心或退出登录。
             </p>
-
             <div class="login-highlights">
                 <div class="login-highlight-card">
-                    <strong>控制台主页</strong>
-                    <span>查看菜谱、收藏和本周计划，让内容入口更集中。</span>
+                    <strong>管理员账号</strong>
+                    <span>`chef_lin / 123456`，可管理菜谱并修改订单状态。</span>
                 </div>
                 <div class="login-highlight-card">
-                    <strong>个人中心</strong>
-                    <span>支持修改昵称、密码，以及上传新的头像图片。</span>
+                    <strong>普通用户账号</strong>
+                    <span>`guest_user / 123456`，可浏览菜单、点餐和查看个人资料。</span>
                 </div>
             </div>
         </div>
@@ -32,11 +31,12 @@
         <div class="login-panel">
             <div class="login-panel-header">
                 <h2>欢迎回来</h2>
-                <p>输入你的账号信息，进入 HowtoCook 控制台。</p>
+                <p>输入账号信息后进入 HowtoCook。</p>
             </div>
 
             <form asp-controller="Account" asp-action="Login" method="post" class="login-form" novalidate>
                 @Html.AntiForgeryToken()
+                <input asp-for="ReturnUrl" type="hidden" />
                 <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
                 <div class="login-field">
@@ -56,14 +56,10 @@
                         <input asp-for="RememberMe" class="form-check-input" />
                         <label asp-for="RememberMe" class="form-check-label"></label>
                     </div>
-                    <a asp-controller="Dashboard" asp-action="Profile" class="login-link">看看个人中心</a>
+                    <a asp-controller="Home" asp-action="Index" class="login-link">返回首页</a>
                 </div>
 
-                <button type="submit" class="btn login-submit">进入 Dashboard</button>
-
-                <p class="login-footnote">
-                    当前登录流程为演示版，提交后会进入后台主页面，方便你继续搭建后续功能。
-                </p>
+                <button type="submit" class="btn login-submit">进入系统</button>
             </form>
         </div>
     </div>

@@ -13,5 +13,7 @@ namespace HowtoCook.Models
         public int FavoriteCount { get; set; }
 
         public int WeeklyPlanCount { get; set; }
+
+        public List<Recipe> MenuItems { get; set; } = [];
     }
 }

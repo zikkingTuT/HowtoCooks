@@ -30,7 +30,7 @@ namespace HowtoCook.Models
         [Display(Name = "当前头像")]
         public string AvatarUrl { get; set; } = string.Empty;
 
-        [Display(Name = "替换头像")]
+        [Display(Name = "更换头像")]
         public IFormFile? AvatarFile { get; set; }
     }
 }

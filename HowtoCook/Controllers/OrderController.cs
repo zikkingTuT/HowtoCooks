@@ -1,9 +1,11 @@
 using HowtoCook.Models;
 using HowtoCook.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HowtoCook.Controllers
 {
+    [Authorize]
     public class OrderController : Controller
     {
         private readonly IRecipeStore _recipeStore;
@@ -72,6 +74,7 @@ namespace HowtoCook.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = "AdminOnly")]
         public IActionResult UpdateStatus(int id, OrderStatus status)
         {
             var order = _orderStore.GetById(id);
