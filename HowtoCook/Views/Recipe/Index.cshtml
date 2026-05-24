@@ -1,0 +1,87 @@
+@model HowtoCook.Models.RecipeListViewModel
+@{
+    ViewData["Title"] = "菜谱";
+}
+
+<section class="recipe-page">
+    @if (TempData["RecipeMessage"] is string recipeMessage)
+    {
+        <div class="alert alert-success dashboard-alert" role="alert">
+            @recipeMessage
+        </div>
+    }
+
+    <div class="recipe-hero">
+        <div class="recipe-hero-copy">
+            <span class="dashboard-kicker">Recipe Board</span>
+            <h1>把想做的菜，整理成一眼能扫完的卡片墙。</h1>
+            <p>
+                这里现在已经支持查看详情、添加、修改和删除。你可以先把菜谱整理成卡片，
+                后面再继续接分类、收藏和搜索功能。
+            </p>
+            <div class="recipe-hero-actions">
+                <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Create">添加菜谱</a>
+                <a class="btn dashboard-secondary-button" asp-controller="Dashboard" asp-action="Index">返回 Dashboard</a>
+            </div>
+        </div>
+
+        <aside class="recipe-feature-card">
+            <span class="recipe-feature-label">本周推荐</span>
+            <h2>@Model.FeaturedTitle</h2>
+            <p>@Model.FeaturedDescription</p>
+            <strong>@Model.TotalCount 道菜谱已整理</strong>
+        </aside>
+    </div>
+
+    @if (Model.Recipes.Count == 0)
+    {
+        <div class="recipe-empty-state">
+            <h2>还没有菜谱</h2>
+            <p>从第一道拿手菜开始，先创建一张菜谱卡片吧。</p>
+            <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Create">新建菜谱</a>
+        </div>
+    }
+    else
+    {
+        <div class="recipe-grid">
+            @foreach (var recipe in Model.Recipes)
+            {
+                <article class="recipe-card">
+                    <div class="recipe-card-banner @recipe.AccentClass">
+                        <span class="recipe-badge">@recipe.Difficulty</span>
+                        <div class="recipe-card-meta">
+                            <span>@recipe.TimeText</span>
+                            <span>@recipe.ServingText</span>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card-body">
+                        <h3>@recipe.Title</h3>
+                        <p>@recipe.Description</p>
+
+                        <div class="recipe-tag-list">
+                            @foreach (var tag in recipe.Tags)
+                            {
+                                <span class="recipe-tag">@tag</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="recipe-card-actions">
+                        <a class="recipe-action-link" asp-controller="Recipe" asp-action="Details" asp-route-id="@recipe.Id">详情</a>
+                        <a class="recipe-action-link" asp-controller="Recipe" asp-action="Edit" asp-route-id="@recipe.Id">修改</a>
+                        <form asp-controller="Recipe"
+                              asp-action="Delete"
+                              asp-route-id="@recipe.Id"
+                              method="post"
+                              class="recipe-delete-form"
+                              onsubmit="return confirm('确定删除这道菜谱吗？');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="recipe-action-button recipe-action-danger">删除</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

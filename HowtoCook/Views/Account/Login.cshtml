@@ -1,0 +1,74 @@
+@model HowtoCook.Models.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "登录";
+}
+
+<section class="login-page">
+    <div class="login-ambient login-ambient-left"></div>
+    <div class="login-ambient login-ambient-right"></div>
+
+    <div class="login-grid">
+        <div class="login-copy">
+            <span class="login-eyebrow">HowtoCook</span>
+            <h1>登录后，继续你的料理灵感。</h1>
+            <p>
+                管理菜谱、整理食材灵感、保存你的做饭节奏。登录后会直接进入 Dashboard，
+                你也可以在个人中心里修改昵称、密码和头像。
+            </p>
+
+            <div class="login-highlights">
+                <div class="login-highlight-card">
+                    <strong>控制台主页</strong>
+                    <span>查看菜谱、收藏和本周计划，让内容入口更集中。</span>
+                </div>
+                <div class="login-highlight-card">
+                    <strong>个人中心</strong>
+                    <span>支持修改昵称、密码，以及上传新的头像图片。</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-panel">
+            <div class="login-panel-header">
+                <h2>欢迎回来</h2>
+                <p>输入你的账号信息，进入 HowtoCook 控制台。</p>
+            </div>
+
+            <form asp-controller="Account" asp-action="Login" method="post" class="login-form" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                <div class="login-field">
+                    <label asp-for="UserName" class="form-label"></label>
+                    <input asp-for="UserName" class="form-control login-input" placeholder="例如：chef_lin" />
+                    <span asp-validation-for="UserName" class="text-danger small"></span>
+                </div>
+
+                <div class="login-field">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control login-input" placeholder="请输入密码" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="login-row">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+                    <a asp-controller="Dashboard" asp-action="Profile" class="login-link">看看个人中心</a>
+                </div>
+
+                <button type="submit" class="btn login-submit">进入 Dashboard</button>
+
+                <p class="login-footnote">
+                    当前登录流程为演示版，提交后会进入后台主页面，方便你继续搭建后续功能。
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

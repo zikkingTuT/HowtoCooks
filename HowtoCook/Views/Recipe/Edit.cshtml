@@ -1,0 +1,14 @@
+@model HowtoCook.Models.RecipeEditViewModel
+@{
+    ViewData["Title"] = "修改菜谱";
+    ViewData["FormAction"] = "Edit";
+    ViewData["SubmitText"] = "保存修改";
+    ViewData["PageTitle"] = "修改菜谱";
+    ViewData["IntroText"] = "更新这道菜的内容后，列表卡片和详情页会一起同步。";
+}
+
+<partial name="_RecipeEditor" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

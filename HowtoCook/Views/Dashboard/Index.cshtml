@@ -1,0 +1,96 @@
+@model HowtoCook.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="dashboard-page">
+    @if (TempData["DashboardMessage"] is string dashboardMessage)
+    {
+        <div class="alert alert-success dashboard-alert" role="alert">
+            @dashboardMessage
+        </div>
+    }
+
+    <div class="dashboard-hero">
+        <div class="dashboard-intro">
+            <span class="dashboard-kicker">Dashboard</span>
+            <h1>@Model.DisplayName，今天想做点什么？</h1>
+            <p>
+                这里是 HowtoCook 的主控制台。你可以从这里继续管理菜谱、查看收藏，
+                或进入个人中心更新昵称、密码和头像。
+            </p>
+            <div class="dashboard-actions">
+                <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Index">查看菜谱页</a>
+                <a class="btn dashboard-secondary-button" asp-controller="Order" asp-action="Index">进入点餐模块</a>
+                <a class="btn dashboard-secondary-button" asp-controller="Dashboard" asp-action="Profile">进入个人中心</a>
+                <a class="btn dashboard-secondary-button" asp-controller="Home" asp-action="Index">返回首页</a>
+            </div>
+        </div>
+
+        <aside class="dashboard-profile-card">
+            <img src="@Model.AvatarUrl" alt="当前头像" class="dashboard-avatar" />
+            <div>
+                <h2>@Model.DisplayName</h2>
+                <p class="dashboard-profile-meta">@Model.UserName</p>
+                <span class="dashboard-status">在线中</span>
+            </div>
+        </aside>
+    </div>
+
+    <div class="dashboard-stats">
+        <article class="dashboard-stat-card">
+            <span>我的菜谱</span>
+            <strong>@Model.RecipeCount</strong>
+            <p>已经沉淀下来的常用菜单与灵感记录。</p>
+        </article>
+        <article class="dashboard-stat-card">
+            <span>收藏夹</span>
+            <strong>@Model.FavoriteCount</strong>
+            <p>平时想复刻的做法、食材组合与参考笔记。</p>
+        </article>
+        <article class="dashboard-stat-card">
+            <span>本周计划</span>
+            <strong>@Model.WeeklyPlanCount</strong>
+            <p>提前安排本周餐单，做饭时不再临时纠结。</p>
+        </article>
+    </div>
+
+    <div class="dashboard-grid">
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-head">
+                <h3>快捷操作</h3>
+                <span>Quick Actions</span>
+            </div>
+            <div class="dashboard-shortcuts">
+                <a class="dashboard-shortcut" asp-controller="Dashboard" asp-action="Profile">
+                    <strong>更新个人资料</strong>
+                    <span>修改昵称、更新密码、替换头像</span>
+                </a>
+                <a class="dashboard-shortcut" asp-controller="Recipe" asp-action="Index">
+                    <strong>浏览菜谱卡片</strong>
+                    <span>以块状卡片查看当前整理好的菜谱内容</span>
+                </a>
+                <a class="dashboard-shortcut" asp-controller="Order" asp-action="Index">
+                    <strong>点现有餐品</strong>
+                    <span>从当前菜谱直接选择数量，生成新的订单记录</span>
+                </a>
+                <a class="dashboard-shortcut dashboard-shortcut-muted" asp-controller="Recipe" asp-action="Create">
+                    <strong>添加新菜谱</strong>
+                    <span>直接录入新菜名、食材和步骤，快速扩充菜谱库</span>
+                </a>
+            </div>
+        </article>
+
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-head">
+                <h3>今日概览</h3>
+                <span>Overview</span>
+            </div>
+            <ul class="dashboard-timeline">
+                <li>整理收藏清单，挑出本周最想尝试的 3 道菜。</li>
+                <li>补充常备食材，减少临时下厨时的准备压力。</li>
+                <li>检查个人中心资料，确保昵称和头像是最新的。</li>
+            </ul>
+        </article>
+    </div>
+</section>

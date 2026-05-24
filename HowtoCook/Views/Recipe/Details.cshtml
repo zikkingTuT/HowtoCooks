@@ -1,0 +1,89 @@
+@model HowtoCook.Models.Recipe
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="recipe-page">
+    @if (TempData["RecipeMessage"] is string recipeMessage)
+    {
+        <div class="alert alert-success dashboard-alert" role="alert">
+            @recipeMessage
+        </div>
+    }
+
+    <div class="recipe-detail-layout">
+        <div class="recipe-detail-main">
+            <div class="recipe-detail-banner @Model.AccentClass">
+                <span class="recipe-badge">@Model.Difficulty</span>
+                <h1>@Model.Title</h1>
+                <p>@Model.Description</p>
+                <div class="recipe-detail-meta">
+                    <span>耗时：@Model.TimeText</span>
+                    <span>份量：@Model.ServingText</span>
+                    <span>价格：¥@Model.Price.ToString("0.##")</span>
+                </div>
+            </div>
+
+            <div class="recipe-detail-panel">
+                <div class="recipe-section-head">
+                    <h2>食材清单</h2>
+                    <span>Ingredients</span>
+                </div>
+                <ul class="recipe-detail-list">
+                    @foreach (var ingredient in Model.Ingredients)
+                    {
+                        <li>@ingredient</li>
+                    }
+                </ul>
+            </div>
+
+            <div class="recipe-detail-panel">
+                <div class="recipe-section-head">
+                    <h2>制作步骤</h2>
+                    <span>Steps</span>
+                </div>
+                <ol class="recipe-step-list">
+                    @foreach (var step in Model.Steps)
+                    {
+                        <li>@step</li>
+                    }
+                </ol>
+            </div>
+        </div>
+
+        <aside class="recipe-detail-side">
+            <div class="recipe-detail-panel">
+                <div class="recipe-section-head">
+                    <h2>标签</h2>
+                    <span>Tags</span>
+                </div>
+                <div class="recipe-tag-list">
+                    @foreach (var tag in Model.Tags)
+                    {
+                        <span class="recipe-tag">@tag</span>
+                    }
+                </div>
+            </div>
+
+            <div class="recipe-detail-panel">
+                <div class="recipe-section-head">
+                    <h2>管理操作</h2>
+                    <span>Manage</span>
+                </div>
+                <div class="recipe-detail-actions">
+                    <a class="btn dashboard-primary-button" asp-controller="Recipe" asp-action="Edit" asp-route-id="@Model.Id">修改菜谱</a>
+                    <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">返回列表</a>
+                    <form asp-controller="Recipe"
+                          asp-action="Delete"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          class="recipe-detail-delete-form"
+                          onsubmit="return confirm('确定删除这道菜谱吗？');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn recipe-danger-button">删除这道菜</button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>

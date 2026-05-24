@@ -1,0 +1,102 @@
+@model HowtoCook.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "个人中心";
+}
+
+<section class="profile-page">
+    @if (TempData["ProfileMessage"] is string profileMessage)
+    {
+        <div class="alert alert-success dashboard-alert" role="alert">
+            @profileMessage
+        </div>
+    }
+
+    <div class="profile-header">
+        <div>
+            <span class="dashboard-kicker">Profile Center</span>
+            <h1>个人中心</h1>
+            <p>在这里维护你的昵称、密码和头像，让控制台资料保持最新。</p>
+        </div>
+        <a class="btn dashboard-secondary-button" asp-controller="Dashboard" asp-action="Index">返回 Dashboard</a>
+    </div>
+
+    <div class="profile-layout">
+        <aside class="profile-summary-card">
+            <img src="@Model.AvatarUrl" alt="当前头像" class="profile-avatar-large" />
+            <h2>@Model.DisplayName</h2>
+            <p>@Model.UserName</p>
+            <div class="profile-summary-list">
+                <span>支持 2MB 以内图片上传</span>
+                <span>密码修改需要校验当前密码</span>
+                <span>昵称修改会立即同步到 Dashboard</span>
+            </div>
+        </aside>
+
+        <form asp-controller="Dashboard"
+              asp-action="Profile"
+              method="post"
+              enctype="multipart/form-data"
+              class="profile-form-card"
+              novalidate>
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+            <div class="profile-form-grid">
+                <div class="profile-field">
+                    <label asp-for="UserName" class="form-label"></label>
+                    <input asp-for="UserName" class="form-control profile-input" readonly />
+                </div>
+
+                <div class="profile-field">
+                    <label asp-for="DisplayName" class="form-label"></label>
+                    <input asp-for="DisplayName" class="form-control profile-input" placeholder="输入新的昵称" />
+                    <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="profile-field">
+                <label asp-for="AvatarFile" class="form-label"></label>
+                <input asp-for="AvatarFile" class="form-control profile-input" accept=".jpg,.jpeg,.png,.gif,.webp" />
+                <span asp-validation-for="AvatarFile" class="text-danger small"></span>
+            </div>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-password-block">
+                <div class="dashboard-panel-head">
+                    <h3>修改密码</h3>
+                    <span>Password</span>
+                </div>
+                <p class="profile-note">如果暂时不改密码，可以留空下方三个字段。</p>
+
+                <div class="profile-form-grid">
+                    <div class="profile-field">
+                        <label asp-for="CurrentPassword" class="form-label"></label>
+                        <input asp-for="CurrentPassword" class="form-control profile-input" placeholder="输入当前密码" />
+                        <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                    </div>
+
+                    <div class="profile-field">
+                        <label asp-for="NewPassword" class="form-label"></label>
+                        <input asp-for="NewPassword" class="form-control profile-input" placeholder="输入新密码" />
+                        <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                    </div>
+
+                    <div class="profile-field">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control profile-input" placeholder="再次输入新密码" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="btn dashboard-primary-button">保存个人资料</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

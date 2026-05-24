@@ -1,0 +1,100 @@
+@model HowtoCook.Models.RecipeEditViewModel
+@{
+    var formAction = ViewData["FormAction"]?.ToString() ?? "Create";
+    var submitText = ViewData["SubmitText"]?.ToString() ?? "保存";
+    var pageTitle = ViewData["PageTitle"]?.ToString() ?? "编辑菜谱";
+    var introText = ViewData["IntroText"]?.ToString() ?? string.Empty;
+}
+
+<section class="recipe-page">
+    <div class="recipe-form-header">
+        <div>
+            <span class="dashboard-kicker">Recipe Editor</span>
+            <h1>@pageTitle</h1>
+            <p>@introText</p>
+        </div>
+        <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">返回菜谱页</a>
+    </div>
+
+    <form asp-controller="Recipe" asp-action="@formAction" method="post" class="recipe-form-panel" novalidate>
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+        <div class="recipe-form-grid">
+            <div class="recipe-field">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control profile-input" placeholder="例如：糖醋里脊" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="recipe-field">
+                <label asp-for="Difficulty" class="form-label"></label>
+                <input asp-for="Difficulty" class="form-control profile-input" placeholder="例如：简单 / 家常进阶" />
+                <span asp-validation-for="Difficulty" class="text-danger small"></span>
+            </div>
+
+            <div class="recipe-field">
+                <label asp-for="TimeText" class="form-label"></label>
+                <input asp-for="TimeText" class="form-control profile-input" placeholder="例如：30 分钟" />
+                <span asp-validation-for="TimeText" class="text-danger small"></span>
+            </div>
+
+            <div class="recipe-field">
+                <label asp-for="ServingText" class="form-label"></label>
+                <input asp-for="ServingText" class="form-control profile-input" placeholder="例如：2-3 人" />
+                <span asp-validation-for="ServingText" class="text-danger small"></span>
+            </div>
+
+            <div class="recipe-field">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control profile-input" type="number" min="0.01" step="0.01" placeholder="例如：38" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="recipe-field">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control recipe-textarea" rows="3" placeholder="用一句话概括这道菜的味道和特点"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="recipe-form-grid">
+            <div class="recipe-field">
+                <label asp-for="AccentClass" class="form-label"></label>
+                <select asp-for="AccentClass" class="form-select profile-input">
+                    <option value="recipe-accent-sunset">暖橘夕照</option>
+                    <option value="recipe-accent-gold">金色奶油</option>
+                    <option value="recipe-accent-olive">橄榄轻食</option>
+                    <option value="recipe-accent-cocoa">可可砂锅</option>
+                    <option value="recipe-accent-cream">米白清爽</option>
+                    <option value="recipe-accent-rust">红棕家常</option>
+                </select>
+                <span asp-validation-for="AccentClass" class="text-danger small"></span>
+            </div>
+
+            <div class="recipe-field">
+                <label asp-for="TagsText" class="form-label"></label>
+                <input asp-for="TagsText" class="form-control profile-input" placeholder="例如：下饭，快手，宴客" />
+                <span asp-validation-for="TagsText" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="recipe-field">
+            <label asp-for="IngredientsText" class="form-label"></label>
+            <textarea asp-for="IngredientsText" class="form-control recipe-textarea" rows="6" placeholder="每行填写一项食材"></textarea>
+            <span asp-validation-for="IngredientsText" class="text-danger small"></span>
+        </div>
+
+        <div class="recipe-field">
+            <label asp-for="StepsText" class="form-label"></label>
+            <textarea asp-for="StepsText" class="form-control recipe-textarea" rows="8" placeholder="每行填写一个步骤"></textarea>
+            <span asp-validation-for="StepsText" class="text-danger small"></span>
+        </div>
+
+        <div class="recipe-form-actions">
+            <button type="submit" class="btn dashboard-primary-button">@submitText</button>
+            <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">取消</a>
+        </div>
+    </form>
+</section>

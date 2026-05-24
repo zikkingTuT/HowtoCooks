@@ -1,0 +1,14 @@
+@model HowtoCook.Models.RecipeEditViewModel
+@{
+    ViewData["Title"] = "添加菜谱";
+    ViewData["FormAction"] = "Create";
+    ViewData["SubmitText"] = "保存菜谱";
+    ViewData["PageTitle"] = "添加新菜谱";
+    ViewData["IntroText"] = "把一道新菜整理成完整卡片，稍后它会立刻出现在菜谱墙里。";
+}
+
+<partial name="_RecipeEditor" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

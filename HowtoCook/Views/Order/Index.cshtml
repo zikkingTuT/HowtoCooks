@@ -1,0 +1,231 @@
+@model HowtoCook.Models.OrderCreateViewModel
+@{
+    ViewData["Title"] = "点餐";
+}
+
+<section class="order-page">
+    @if (TempData["OrderMessage"] is string orderMessage)
+    {
+        <div class="alert alert-success dashboard-alert" role="alert">
+            @orderMessage
+        </div>
+    }
+
+    <div class="order-hero">
+        <div class="order-hero-copy">
+            <span class="dashboard-kicker">Ordering</span>
+            <h1>直接点现有餐品，把今天想吃的先下单。</h1>
+            <p>
+                菜单来自你当前已经整理好的菜谱。选择数量后提交，就会生成一张新的订单记录。
+            </p>
+        </div>
+        <div class="order-hero-actions">
+            <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">查看菜谱</a>
+            <a class="btn dashboard-secondary-button" asp-controller="Dashboard" asp-action="Index">返回 Dashboard</a>
+        </div>
+    </div>
+
+    <form asp-controller="Order" asp-action="Create" method="post" class="order-layout" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div class="order-main">
+            <div class="order-form-card">
+                <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                <div class="order-form-grid">
+                    <div class="recipe-field">
+                        <label asp-for="CustomerName" class="form-label"></label>
+                        <input asp-for="CustomerName" class="form-control profile-input" placeholder="例如：2 号桌 / 小林" />
+                        <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="recipe-field">
+                        <label asp-for="TableLabel" class="form-label"></label>
+                        <input asp-for="TableLabel" class="form-control profile-input" placeholder="例如：靠窗 3 号桌 / 打包带走" />
+                        <span asp-validation-for="TableLabel" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-menu-grid">
+                @for (var i = 0; i < Model.MenuItems.Count; i++)
+                {
+                    <article class="order-menu-card">
+                        <input asp-for="MenuItems[i].RecipeId" type="hidden" />
+
+                        <div class="order-menu-banner @Model.MenuItems[i].AccentClass">
+                            <span class="recipe-badge">@Model.MenuItems[i].Title</span>
+                            <strong>¥@Model.MenuItems[i].Price.ToString("0.##")</strong>
+                        </div>
+
+                        <div class="order-menu-body">
+                            <p>@Model.MenuItems[i].Description</p>
+                            <div class="order-menu-meta">
+                                <span>@Model.MenuItems[i].TimeText</span>
+                                <span>@Model.MenuItems[i].ServingText</span>
+                            </div>
+
+                            <div class="recipe-field">
+                                <label asp-for="MenuItems[i].Quantity" class="form-label">点餐数量</label>
+                                <input asp-for="MenuItems[i].Quantity"
+                                       class="form-control order-quantity-input"
+                                       type="number"
+                                       min="0"
+                                       max="99"
+                                       data-recipe-id="@Model.MenuItems[i].RecipeId"
+                                       data-title="@Model.MenuItems[i].Title"
+                                       data-price="@Model.MenuItems[i].Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                                <span asp-validation-for="MenuItems[i].Quantity" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+
+        <aside class="order-side">
+            <div class="order-form-card">
+                <div class="recipe-section-head">
+                    <h2>实时合计</h2>
+                    <span>Cart</span>
+                </div>
+                <div class="order-summary-metrics">
+                    <div>
+                        <span>已选份数</span>
+                        <strong id="order-total-quantity">0</strong>
+                    </div>
+                    <div>
+                        <span>预计金额</span>
+                        <strong id="order-total-amount">¥0</strong>
+                    </div>
+                </div>
+                <div class="order-cart-preview" id="order-cart-preview">
+                    <p class="order-side-note" id="order-cart-empty">还没有选择餐品。</p>
+                    <div class="order-cart-items" id="order-cart-items"></div>
+                </div>
+            </div>
+
+            <div class="order-form-card">
+                <div class="recipe-section-head">
+                    <h2>提交订单</h2>
+                    <span>Checkout</span>
+                </div>
+                <p class="order-side-note">至少选择一份餐品后即可创建订单。</p>
+                <button type="submit" class="btn dashboard-primary-button order-submit-button">确认点餐</button>
+            </div>
+
+            <div class="order-form-card">
+                <div class="recipe-section-head">
+                    <h2>最近订单</h2>
+                    <span>Recent</span>
+                </div>
+
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <p class="order-side-note">还没有订单，先创建第一单吧。</p>
+                }
+                else
+                {
+                    <div class="order-recent-list">
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            var recentStatus = Model.StatusOptions.First(x => x.Value == order.Status);
+                            <a class="order-recent-card" asp-controller="Order" asp-action="Details" asp-route-id="@order.Id">
+                                <div class="order-recent-top">
+                                    <strong>订单 #@order.Id</strong>
+                                    <span class="order-status-badge @recentStatus.BadgeClass">
+                                        @recentStatus.Label
+                                    </span>
+                                </div>
+                                <span>@order.CustomerName</span>
+                                <span>@order.TableLabel</span>
+                                <em>@order.TotalQuantity 份 · ¥@order.TotalAmount.ToString("0.##")</em>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </aside>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const quantityInputs = Array.from(document.querySelectorAll('.order-quantity-input'));
+            const totalQuantity = document.getElementById('order-total-quantity');
+            const totalAmount = document.getElementById('order-total-amount');
+            const cartEmpty = document.getElementById('order-cart-empty');
+            const cartItems = document.getElementById('order-cart-items');
+
+            function updateCart() {
+                let quantity = 0;
+                let amount = 0;
+                const selected = [];
+
+                quantityInputs.forEach((input) => {
+                    const count = Number(input.value || 0);
+                    const price = Number(input.dataset.price || 0);
+                    const title = input.dataset.title || '';
+                    const recipeId = input.dataset.recipeId || '';
+
+                    if (count > 0) {
+                        quantity += count;
+                        amount += count * price;
+                        selected.push({ recipeId, title, count, subtotal: count * price });
+                    }
+                });
+
+                totalQuantity.textContent = String(quantity);
+                totalAmount.textContent = `¥${amount.toFixed(2).replace(/\.00$/, '')}`;
+                cartItems.innerHTML = '';
+
+                if (selected.length === 0) {
+                    cartEmpty.hidden = false;
+                    return;
+                }
+
+                cartEmpty.hidden = true;
+                selected.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'order-cart-item';
+
+                    const title = document.createElement('strong');
+                    title.textContent = item.title;
+
+                    const meta = document.createElement('span');
+                    meta.textContent = `${item.count} 份 · ¥${item.subtotal.toFixed(2).replace(/\.00$/, '')}`;
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'order-cart-remove';
+                    remove.dataset.recipeId = item.recipeId;
+                    remove.textContent = '移除';
+
+                    row.appendChild(title);
+                    row.appendChild(meta);
+                    row.appendChild(remove);
+                    cartItems.appendChild(row);
+                });
+            }
+
+            quantityInputs.forEach((input) => input.addEventListener('input', updateCart));
+            cartItems.addEventListener('click', (event) => {
+                const button = event.target.closest('.order-cart-remove');
+                if (!button) {
+                    return;
+                }
+
+                const input = quantityInputs.find((item) => item.dataset.recipeId === button.dataset.recipeId);
+                if (!input) {
+                    return;
+                }
+
+                input.value = '0';
+                updateCart();
+            });
+            updateCart();
+        })();
+    </script>
+}

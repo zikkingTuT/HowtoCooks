@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="home-hero">
+    @if (TempData["LoginMessage"] is string loginMessage)
+    {
+        <div class="alert alert-success home-alert" role="alert">
+            @loginMessage
+        </div>
+    }
+
+    <div class="home-hero-copy">
+        <span class="home-kicker">HowtoCook</span>
+        <h1>把做饭这件事，整理得更轻松一点。</h1>
+        <p>
+            现在项目里已经加入了一个登录页原型。你可以从这里进入，后续再继续接入真实账号、
+            用户资料、Dashboard 和菜谱管理功能。
+        </p>
+        <div class="home-hero-actions">
+            <a class="btn home-primary-button" asp-controller="Dashboard" asp-action="Index">打开 Dashboard</a>
+            <a class="btn home-secondary-button" asp-controller="Dashboard" asp-action="Profile">进入个人中心</a>
+        </div>
+    </div>
+</div>

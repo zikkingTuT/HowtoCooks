@@ -1,0 +1,96 @@
+@model HowtoCook.Models.Order
+@{
+    ViewData["Title"] = $"订单 #{Model.Id}";
+    var statusOption = OrderStatusMetadata.Get(Model.Status);
+    var statusOptions = OrderStatusMetadata.GetAll();
+}
+
+<section class="order-page">
+    @if (TempData["OrderMessage"] is string orderMessage)
+    {
+        <div class="alert alert-success dashboard-alert" role="alert">
+            @orderMessage
+        </div>
+    }
+
+    <div class="order-detail-layout">
+        <div class="order-detail-main">
+            <div class="order-detail-card">
+                <span class="dashboard-kicker">Order Detail</span>
+                <h1>订单 #@Model.Id</h1>
+                <div class="order-detail-status">
+                    <span class="order-status-badge @statusOption.BadgeClass">@statusOption.Label</span>
+                </div>
+                <p class="order-detail-note">点餐人：@Model.CustomerName</p>
+                <p class="order-detail-note">桌号 / 备注：@Model.TableLabel</p>
+                <p class="order-detail-note">下单时间：@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+            </div>
+
+            <div class="order-detail-card">
+                <div class="recipe-section-head">
+                    <h2>餐品明细</h2>
+                    <span>Items</span>
+                </div>
+                <div class="order-item-list">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="order-item-row">
+                            <div>
+                                <strong>@item.RecipeTitle</strong>
+                                <span>x @item.Quantity</span>
+                            </div>
+                            <span>¥@item.Subtotal.ToString("0.##")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <aside class="order-detail-side">
+            <div class="order-detail-card">
+                <div class="recipe-section-head">
+                    <h2>订单状态</h2>
+                    <span>Status</span>
+                </div>
+                <div class="order-status-actions">
+                    @foreach (var option in statusOptions)
+                    {
+                        <form asp-controller="Order"
+                              asp-action="UpdateStatus"
+                              asp-route-id="@Model.Id"
+                              asp-route-status="@option.Value"
+                              method="post"
+                              class="order-status-form">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="order-status-toggle @(Model.Status == option.Value ? "order-status-toggle-active" : "")">
+                                @option.Label
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="order-detail-card">
+                <div class="recipe-section-head">
+                    <h2>订单汇总</h2>
+                    <span>Summary</span>
+                </div>
+                <div class="order-summary-metrics">
+                    <div>
+                        <span>餐品份数</span>
+                        <strong>@Model.TotalQuantity</strong>
+                    </div>
+                    <div>
+                        <span>订单金额</span>
+                        <strong>¥@Model.TotalAmount.ToString("0.##")</strong>
+                    </div>
+                </div>
+                <div class="recipe-form-actions">
+                    <a class="btn dashboard-primary-button" asp-controller="Order" asp-action="Index">继续点餐</a>
+                    <a class="btn dashboard-secondary-button" asp-controller="Recipe" asp-action="Index">返回菜谱</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
